@@ -8,6 +8,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { installWorkspace } from "./workspace.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const WEB = resolve(here, "../web");
@@ -55,6 +56,13 @@ const TITLE_BAR_CSS = `
   .bar, .app-bar { -webkit-app-region: drag; padding-right: 150px !important; user-select: none; }
   .bar a, .bar button, .bar select, .bar input, .bar label, .bar-nav, .user-menu,
   .app-bar a, .app-bar button, .app-bar select, .app-tabs { -webkit-app-region: no-drag; }
+  #kata-offline {
+    position: fixed; top: 56px; left: 50%; transform: translateX(-50%); z-index: 90;
+    display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 4px;
+    background: #16181b; color: #e6e7e9; font: 500 12px "IBM Plex Sans", system-ui, sans-serif;
+    box-shadow: 0 2px 4px rgba(22, 24, 27, 0.06), 0 12px 32px rgba(22, 24, 27, 0.14); pointer-events: none;
+  }
+  #kata-offline::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: #b7791f; }
 `;
 
 protocol.registerSchemesAsPrivileged([
@@ -119,6 +127,8 @@ function saveBounds(win) {
 // ---- Window ----------------------------------------------------------------------------
 
 let main = null;
+/** The workspace on this PC (workspace.mjs): saved queries, sync, offline answers. */
+let workspace = null;
 
 function createWindow() {
   const bounds = loadBounds();
@@ -145,7 +155,11 @@ function createWindow() {
   main.once("ready-to-show", () => main.show());
   main.on("close", () => saveBounds(main));
   main.on("closed", () => (main = null));
-  main.webContents.on("did-finish-load", () => void main?.webContents.insertCSS(TITLE_BAR_CSS));
+  main.webContents.on("did-finish-load", () => {
+    void main?.webContents.insertCSS(TITLE_BAR_CSS);
+    // Each page learns straight away whether it's showing the PC's copy.
+    if (workspace) main?.webContents.send("kata:status", workspace.status());
+  });
 
   // Kata's own pages stay in the window; anything else opens in the browser.
   const external = (target) => {
@@ -224,6 +238,11 @@ else {
 
   app.whenReady().then(() => {
     protocol.handle("kata", handle);
+    workspace = installWorkspace({
+      session: session.defaultSession,
+      dir: join(app.getPath("userData"), "workspace"),
+      onStatus: (status) => main?.webContents.send("kata:status", status),
+    });
     // The microphone for spoken instructions and copying to the clipboard; nothing else.
     session.defaultSession.setPermissionRequestHandler((_wc, permission, done) => done(permission === "media" || permission === "clipboard-sanitized-write"));
     Menu.setApplicationMenu(menu());
