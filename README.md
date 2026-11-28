@@ -36,7 +36,7 @@ npm run dist:all   # both
 
 ## Two ways to ship it
 
-- **Microsoft Store (signed, no warning).** `npm run dist:store` builds an MSIX/AppX package with the settings in `electron-builder.store.cjs`. It's left unsigned on purpose: Microsoft signs it after certification. Before building for submission, set the identity Partner Center gives you under *Product management > Product identity*: `KATA_STORE_IDENTITY`, `KATA_STORE_PUBLISHER` and `KATA_STORE_PUBLISHER_NAME`. Without them the package only suits a local test. The tiles are in `build/appx/`. In the Store build, Windows manages starting at sign-in (*Settings > Apps > Startup*), so the tray's own option is off.
+- **Microsoft Store (signed, no warning).** `npm run dist:store` builds an MSIX/AppX package with the settings in `electron-builder.store.cjs`. It's left unsigned on purpose: Microsoft signs it after certification. The identity is Partner Center's for the reserved name *Kata by Seventh Axis* (Product management > Product identity); the package's display name must match it. The tiles are in `build/appx/`. In the Store build, Windows manages starting at sign-in (*Settings > Apps > Startup*), so the tray's own option is off.
 - **Direct download (unsigned).** `npm run dist` builds the NSIS installer published on [seventhaxisrobots/kata-releases](https://github.com/seventhaxisrobots/kata-releases). It isn't code-signed, so Windows SmartScreen warns on first run (*More info > Run anyway*). Free signing outside the Store needs an open-source build (SignPath Foundation); otherwise an OV certificate.
 
 ## Phases
