@@ -30,9 +30,14 @@ npm install
 npm run dev        # build the web app, then start the desktop app
 npm start          # start it with the web app already built
 npm run dist       # Windows installer in release/ (Kata-Setup-<version>.exe)
+npm run dist:store # Microsoft Store package in release/ (Kata-<version>.appx)
+npm run dist:all   # both
 ```
 
-The installer isn't code-signed yet, so Windows SmartScreen warns on first run. Signing needs a code-signing certificate.
+## Two ways to ship it
+
+- **Microsoft Store (signed, no warning).** `npm run dist:store` builds an MSIX/AppX package with the settings in `electron-builder.store.cjs`. It's left unsigned on purpose: Microsoft signs it after certification. Before building for submission, set the identity Partner Center gives you under *Product management > Product identity*: `KATA_STORE_IDENTITY`, `KATA_STORE_PUBLISHER` and `KATA_STORE_PUBLISHER_NAME`. Without them the package only suits a local test. The tiles are in `build/appx/`. In the Store build, Windows manages starting at sign-in (*Settings > Apps > Startup*), so the tray's own option is off.
+- **Direct download (unsigned).** `npm run dist` builds the NSIS installer published on [seventhaxisrobots/kata-releases](https://github.com/seventhaxisrobots/kata-releases). It isn't code-signed, so Windows SmartScreen warns on first run (*More info > Run anyway*). Free signing outside the Store needs an open-source build (SignPath Foundation); otherwise an OV certificate.
 
 ## Phases
 

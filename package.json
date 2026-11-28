@@ -14,7 +14,9 @@
     "web": "node scripts/build-web.mjs",
     "start": "electron .",
     "dev": "npm run web && electron .",
-    "dist": "npm run web && electron-builder --win nsis"
+    "dist": "npm run web && electron-builder --win nsis",
+    "dist:store": "npm run web && electron-builder --win --config electron-builder.store.cjs",
+    "dist:all": "npm run web && electron-builder --win nsis && electron-builder --win --config electron-builder.store.cjs"
   },
   "build": {
     "appId": "com.seventhaxis.kata",

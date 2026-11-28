@@ -280,9 +280,15 @@ function showWindow(path) {
   main.focus();
 }
 
-/** Starting with Windows needs the installed app: in development it would register electron.exe. */
+/**
+ * Starting with Windows needs the installed app: in development it would register electron.exe.
+ * The Microsoft Store package can't register itself this way (Windows manages startup for
+ * Store apps under Settings > Apps > Startup), so there the tray option is off.
+ */
+const canStartAtLogin = app.isPackaged && !process.windowsStore;
+
 function applyStartAtLogin() {
-  if (!app.isPackaged) return;
+  if (!canStartAtLogin) return;
   app.setLoginItemSettings({ openAtLogin: settings.get().startAtLogin, args: ["--hidden"] });
 }
 
@@ -308,8 +314,8 @@ function trayMenu() {
     {
       label: "Start Kata when Windows starts",
       type: "checkbox",
-      checked: s.startAtLogin,
-      enabled: app.isPackaged,
+      checked: canStartAtLogin && s.startAtLogin,
+      enabled: canStartAtLogin,
       click: (item) => {
         settings.set({ startAtLogin: item.checked });
         applyStartAtLogin();
